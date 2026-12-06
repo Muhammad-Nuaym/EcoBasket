@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="EcoBasket Favicon">
+  <rect width="64" height="64" rx="16" fill="#123B29" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#8EAA88" stroke-opacity="0.32" stroke-width="1.5" />
+  <g transform="translate(5, 5) scale(0.84375)">
+    <path
+      d="M14 21C14 14.3726 19.3726 9 26 9H46.5C49.5376 9 52 11.4624 52 14.5C52 17.5376 49.5376 20 46.5 20H27.5C25.567 20 24 21.567 24 23.5V40.5C24 42.433 25.567 44 27.5 44H46.5C49.5376 44 52 46.4624 52 49.5C52 52.5376 49.5376 55 46.5 55H26C19.3726 55 14 49.6274 14 43V21Z"
+      fill="#F8F6EF"
+    />
+    <path
+      d="M27.5 32C27.5 28.4 33.2 26.2 44.5 26.6C48.8 26.75 51.5 28.6 51.5 32C51.5 35.4 48.8 37.25 44.5 37.4C33.2 37.8 27.5 35.6 27.5 32Z"
+      fill="#8EAA88"
+    />
+    <path
+      d="M32 32H45.5"
+      stroke="#123B29"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-opacity="0.85"
+    />
+  </g>
+</svg>

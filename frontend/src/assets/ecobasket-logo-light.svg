@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 58" fill="none" role="img" aria-label="EcoBasket Light Logo">
+  <path
+    d="M37 11H18.5C13.2533 11 9 15.2533 9 20.5V31.5C9 36.7467 13.2533 41 18.5 41H35.5C38.6 41 41.25 38.9 42 35.9L42.8 32.8H36.2L35.7 34.3C35.3 35.4 34.3 36 33 36H18.8C16.149 36 14 33.851 14 31.2V20.8C14 18.149 16.149 16 18.8 16H37C38.3807 16 39.5 14.8807 39.5 13.5C39.5 12.1193 38.3807 11 37 11Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M18.5 26C18.5 21.6 22.6 19.5 30.8 20.2C34.4 20.5 37.2 21.5 39 23.1C36.8 27.9 32.3 30.5 25.6 30.5C21.2 30.5 18.5 28.8 18.5 26Z"
+    fill="#8EAA88"
+  />
+  <path
+    d="M20.5 26.1C24.5 25.6 28.9 24.8 33.5 23.2"
+    stroke="#123B29"
+    stroke-width="1.8"
+    stroke-linecap="round"
+  />
+
+  <text x="54" y="30" font-family="Outfit, 'Plus Jakarta Sans', system-ui, sans-serif" font-size="25" letter-spacing="-0.6">
+    <tspan font-weight="600" fill="#EAF1E6">Eco</tspan><tspan font-weight="800" fill="#FFFFFF">Basket</tspan>
+  </text>
+  <text x="55" y="45" font-family="'DM Sans', Inter, system-ui, sans-serif" font-size="10.2" font-weight="500" letter-spacing="0.2" fill="#B8CEB4">
+    Shop Eco-Friendly. Live Sustainably.
+  </text>
+</svg>

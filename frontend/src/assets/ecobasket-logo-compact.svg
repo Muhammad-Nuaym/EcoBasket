@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="280" height="64" fill="none" role="img" aria-label="EcoBasket Compact Logo">
+  <!-- Compact Lockup (Icon + Wordmark without Tagline) -->
+  <g id="ecobasket-mark" transform="translate(4, 4) scale(0.875)">
+    <path
+      d="M11 19C11 12.2 15.8 8.5 23 8.5H49.5C52 8.5 53 11 51.2 13L48.2 16.2C47.1 17.3 45.8 17.5 44 17.5H22.5C20.3 17.5 19.5 18.4 19.5 20.5V38C19.5 43.8 22.6 46.8 29.5 46.8H39.5C44.2 46.8 46.7 44.3 47.5 39.6C47.7 38.4 48.7 37.6 49.9 37.6H53.3C54.4 37.6 55.1 38.6 54.9 39.8C53.5 49.2 48.2 55 38.8 55H28.5C17.2 55 11 48.4 11 37.5V19Z"
+      fill="#174F32"
+    />
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M23.5 29.2C29.5 26.2 40.5 26.2 49.5 31.5C40.5 36.8 29.5 36.8 23.5 33.8V29.2ZM29 31.5C33.4 30.8 38.6 30.8 43.2 31.5C38.6 32.2 33.4 32.2 29 31.5Z"
+      fill="#8EAA88"
+    />
+  </g>
+  <text
+    x="70"
+    y="42"
+    font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="31"
+    letter-spacing="-0.85"
+  >
+    <tspan font-weight="800" fill="#123B29">Eco</tspan><tspan font-weight="600" fill="#174F32">Basket</tspan>
+  </text>
+</svg>

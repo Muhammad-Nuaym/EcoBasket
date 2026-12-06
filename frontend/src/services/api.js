@@ -1,0 +1,67 @@
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Automatically attach JWT Bearer token from localStorage to outgoing requests
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('ecobasket_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+export const authAPI = {
+  register: (payload) => api.post('/auth/register', payload),
+  login: (payload) => api.post('/auth/login', payload),
+  getProfile: () => api.get('/auth/profile'),
+};
+
+export const productAPI = {
+  getAll: (params) => api.get('/products', { params }),
+  getCategories: () => api.get('/products/categories'),
+  getById: (id) => api.get(`/products/${id}`),
+  compare: (ids) => api.get('/products/compare', { params: { ids: ids.join(',') } }),
+  getEcoRubric: () => api.get('/products/eco-rubric'),
+  create: (payload) => api.post('/products', payload),
+  update: (id, payload) => api.put(`/products/${id}`, payload),
+  remove: (id) => api.delete(`/products/${id}`),
+};
+
+export const cartAPI = {
+  get: () => api.get('/cart'),
+  add: (productId, quantity = 1) => api.post('/cart', { productId, quantity }),
+  update: (productId, quantity) => api.put(`/cart/${productId}`, { quantity }),
+  remove: (productId) => api.delete(`/cart/${productId}`),
+  clear: () => api.delete('/cart'),
+};
+
+export const orderAPI = {
+  create: (payload) => api.post('/orders', payload),
+  getMyOrders: () => api.get('/orders/my-orders'),
+  getById: (id) => api.get(`/orders/${id}`),
+  getAllAdmin: (status) => api.get('/orders', { params: status ? { status } : {} }),
+  updateStatus: (id, status, note) => api.patch(`/orders/${id}/status`, { status, note }),
+  updatePaymentStatus: (id, paymentStatus, note) =>
+    api.patch(`/orders/${id}/payment-status`, { paymentStatus, note }),
+};
+
+export const adminAPI = {
+  getStats: () => api.get('/admin/stats'),
+};
+
+export const newsletterAPI = {
+  subscribe: (email) => api.post('/newsletter', { email }),
+};
+
+export default api;
