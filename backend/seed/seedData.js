@@ -1,3 +1,4 @@
+const path = require('path');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
@@ -6,7 +7,8 @@ const Product = require('../models/Product');
 const Order = require('../models/Order');
 const Subscriber = require('../models/Subscriber');
 
-dotenv.config();
+// Load backend/.env only for variables not already set in the environment
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const sampleProducts = [
   {
@@ -411,143 +413,183 @@ const sampleProducts = [
   },
 ];
 
-const seedDatabase = async () => {
-  try {
-    await connectDB();
-
-    console.log('Clearing existing EcoBasket collections...');
-    await Promise.all([
-      User.deleteMany({}),
-      Product.deleteMany({}),
-      Order.deleteMany({}),
-      Subscriber.deleteMany({}),
-    ]);
-
-    console.log('Creating demo Admin and Customer accounts...');
-    const adminUser = await User.create({
-      name: 'Aarav Verma (Admin)',
-      email: 'admin@ecobasket.com',
-      password: 'AdminPassword123',
-      role: 'admin',
-    });
-
-    const customerUser = await User.create({
-      name: 'Maya Nair',
-      email: 'customer@ecobasket.com',
-      password: 'CustomerPassword123',
-      role: 'customer',
-    });
-
-    console.log('Seeding sustainable products...');
-    const createdProducts = [];
-    for (const item of sampleProducts) {
-      const product = await Product.create(item);
-      createdProducts.push(product);
-    }
-
-    console.log('Seeding sample historical orders...');
-    await Order.create([
-      {
-        orderId: 'ECO-2026-104A2B',
-        user: customerUser._id,
-        items: [
-          {
-            product: createdProducts[2]._id,
-            name: createdProducts[2].name,
-            image: createdProducts[2].image,
-            price: createdProducts[2].price,
-            quantity: 1,
-          },
-          {
-            product: createdProducts[4]._id,
-            name: createdProducts[4].name,
-            image: createdProducts[4].image,
-            price: createdProducts[4].price,
-            quantity: 2,
-          },
-        ],
-        shippingAddress: {
-          fullName: 'Maya Nair',
-          email: 'customer@ecobasket.com',
-          phone: '+91 98765 43210',
-          houseNumber: '42',
-          addressLine: 'Indiranagar 12th Main',
-          city: 'Bengaluru',
-          state: 'Karnataka',
-          postalCode: '560038',
-          country: 'India',
-        },
-        paymentMethod: 'COD',
-        paymentStatus: 'Paid',
-        subtotal: 1297,
-        shippingCost: 0,
-        totalAmount: 1297,
-        status: 'Delivered',
-        statusHistory: [
-          { status: 'Placed', note: 'Order placed with Cash on Delivery (COD).' },
-          { status: 'Confirmed', note: 'Order confirmed by EcoBasket fulfillment team.' },
-          { status: 'Processing', note: 'Packed in plastic-free kraft box.' },
-          { status: 'Shipped', note: 'Dispatched via carbon-conscious courier.' },
-          { status: 'Delivered', note: 'Delivered to customer doorstep; COD cash collected.' },
-        ],
-      },
-      {
-        orderId: 'ECO-2026-209C7D',
-        user: customerUser._id,
-        items: [
-          {
-            product: createdProducts[0]._id,
-            name: createdProducts[0].name,
-            image: createdProducts[0].image,
-            price: createdProducts[0].price,
-            quantity: 1,
-          },
-          {
-            product: createdProducts[14]._id,
-            name: createdProducts[14].name,
-            image: createdProducts[14].image,
-            price: createdProducts[14].price,
-            quantity: 1,
-          },
-        ],
-        shippingAddress: {
-          fullName: 'Maya Nair',
-          email: 'customer@ecobasket.com',
-          phone: '+91 98765 43210',
-          houseNumber: '42',
-          addressLine: 'Indiranagar 12th Main',
-          city: 'Bengaluru',
-          state: 'Karnataka',
-          postalCode: '560038',
-          country: 'India',
-        },
-        paymentMethod: 'COD',
-        paymentStatus: 'Pending',
-        subtotal: 548,
-        shippingCost: 49,
-        totalAmount: 597,
-        status: 'Processing',
-        statusHistory: [
-          { status: 'Placed', note: 'Order placed with Cash on Delivery (COD).' },
-          { status: 'Confirmed', note: 'Order confirmed.' },
-          { status: 'Processing', note: 'Being prepared at EcoBasket warehouse.' },
-        ],
-      },
-    ]);
-
-    await Subscriber.create({ email: 'maya.nair@example.com' });
-
-    console.log('Database seeded successfully!');
-    console.log(`- Products created: ${createdProducts.length}`);
-    console.log(`- Demo Admin: ${adminUser.email} / AdminPassword123`);
-    console.log(`- Demo Customer: ${customerUser.email} / CustomerPassword123`);
-
-    await mongoose.connection.close();
-    process.exit(0);
-  } catch (error) {
-    console.error('Seeding error:', error);
-    process.exit(1);
+const ensureUser = async ({ name, email, password, role }) => {
+  const existing = await User.findOne({ email: email.toLowerCase().trim() });
+  if (existing) {
+    return { user: existing, created: false };
   }
+  const user = await User.create({ name, email, password, role });
+  return { user, created: true };
 };
 
-seedDatabase();
+/**
+ * Safely seeds missing demo users, sample products, historical orders, and subscriber
+ * without deleting or overwriting existing database records.
+ */
+const seedDatabase = async ({ closeConnection = true } = {}) => {
+  await connectDB();
+
+  console.log('Ensuring demo Admin and Customer accounts exist...');
+  const { user: adminUser, created: adminCreated } = await ensureUser({
+    name: 'Aarav Verma (Admin)',
+    email: 'admin@ecobasket.com',
+    password: 'AdminPassword123',
+    role: 'admin',
+  });
+
+  const { user: customerUser, created: customerCreated } = await ensureUser({
+    name: 'Maya Nair',
+    email: 'customer@ecobasket.com',
+    password: 'CustomerPassword123',
+    role: 'customer',
+  });
+
+  console.log('Ensuring sustainable products exist...');
+  const seededProducts = [];
+  let productsCreated = 0;
+  for (const item of sampleProducts) {
+    let product = await Product.findOne({ name: item.name });
+    if (!product) {
+      product = await Product.create(item);
+      productsCreated += 1;
+    }
+    seededProducts.push(product);
+  }
+
+  console.log('Ensuring sample historical orders exist...');
+  const sampleOrders = [
+    {
+      orderId: 'ECO-2026-104A2B',
+      user: customerUser._id,
+      items: [
+        {
+          product: seededProducts[2]._id,
+          name: seededProducts[2].name,
+          image: seededProducts[2].image,
+          price: seededProducts[2].price,
+          quantity: 1,
+        },
+        {
+          product: seededProducts[4]._id,
+          name: seededProducts[4].name,
+          image: seededProducts[4].image,
+          price: seededProducts[4].price,
+          quantity: 2,
+        },
+      ],
+      shippingAddress: {
+        fullName: 'Maya Nair',
+        email: 'customer@ecobasket.com',
+        phone: '+91 98765 43210',
+        houseNumber: '42',
+        addressLine: 'Indiranagar 12th Main',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560038',
+        country: 'India',
+      },
+      paymentMethod: 'COD',
+      paymentStatus: 'Paid',
+      subtotal: 1297,
+      shippingCost: 0,
+      totalAmount: 1297,
+      status: 'Delivered',
+      statusHistory: [
+        { status: 'Placed', note: 'Order placed with Cash on Delivery (COD).' },
+        { status: 'Confirmed', note: 'Order confirmed by EcoBasket fulfillment team.' },
+        { status: 'Processing', note: 'Packed in plastic-free kraft box.' },
+        { status: 'Shipped', note: 'Dispatched via carbon-conscious courier.' },
+        { status: 'Delivered', note: 'Delivered to customer doorstep; COD cash collected.' },
+      ],
+    },
+    {
+      orderId: 'ECO-2026-209C7D',
+      user: customerUser._id,
+      items: [
+        {
+          product: seededProducts[0]._id,
+          name: seededProducts[0].name,
+          image: seededProducts[0].image,
+          price: seededProducts[0].price,
+          quantity: 1,
+        },
+        {
+          product: seededProducts[14]._id,
+          name: seededProducts[14].name,
+          image: seededProducts[14].image,
+          price: seededProducts[14].price,
+          quantity: 1,
+        },
+      ],
+      shippingAddress: {
+        fullName: 'Maya Nair',
+        email: 'customer@ecobasket.com',
+        phone: '+91 98765 43210',
+        houseNumber: '42',
+        addressLine: 'Indiranagar 12th Main',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560038',
+        country: 'India',
+      },
+      paymentMethod: 'COD',
+      paymentStatus: 'Pending',
+      subtotal: 548,
+      shippingCost: 49,
+      totalAmount: 597,
+      status: 'Processing',
+      statusHistory: [
+        { status: 'Placed', note: 'Order placed with Cash on Delivery (COD).' },
+        { status: 'Confirmed', note: 'Order confirmed.' },
+        { status: 'Processing', note: 'Being prepared at EcoBasket warehouse.' },
+      ],
+    },
+  ];
+
+  let ordersCreated = 0;
+  for (const orderData of sampleOrders) {
+    const existingOrder = await Order.findOne({ orderId: orderData.orderId });
+    if (!existingOrder) {
+      await Order.create(orderData);
+      ordersCreated += 1;
+    }
+  }
+
+  let subscriberCreated = false;
+  const existingSubscriber = await Subscriber.findOne({ email: 'maya.nair@example.com' });
+  if (!existingSubscriber) {
+    await Subscriber.create({ email: 'maya.nair@example.com' });
+    subscriberCreated = true;
+  }
+
+  console.log('Safe seed completed!');
+  console.log(`- Products created: ${productsCreated} (total sample catalog: ${seededProducts.length})`);
+  console.log(`- Demo Admin (${adminUser.email}): ${adminCreated ? 'created' : 'already exists (preserved)'}`);
+  console.log(`- Demo Customer (${customerUser.email}): ${customerCreated ? 'created' : 'already exists (preserved)'}`);
+  console.log(`- Sample Orders created: ${ordersCreated}`);
+  console.log(`- Sample Subscriber: ${subscriberCreated ? 'created' : 'already exists (preserved)'}`);
+
+  if (closeConnection) {
+    await mongoose.connection.close();
+  }
+
+  return {
+    productsCreated,
+    totalCatalogCount: seededProducts.length,
+    adminCreated,
+    customerCreated,
+    ordersCreated,
+    subscriberCreated,
+  };
+};
+
+if (require.main === module) {
+  seedDatabase()
+    .then(() => process.exit(0))
+    .catch((error) => {
+      console.error('Seeding error:', error);
+      process.exit(1);
+    });
+}
+
+module.exports = { seedDatabase, sampleProducts };
