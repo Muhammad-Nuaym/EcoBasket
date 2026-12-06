@@ -99,7 +99,7 @@ const Navbar = () => {
       <header className="navbar">
         <div className="container navbar-inner">
           <Link to="/" onClick={() => setMenuOpen(false)} aria-label="EcoBasket Home">
-            <BrandLogo variant="primary" size="md" />
+            <BrandLogo variant="primary" size="md" showTagline={false} />
           </Link>
 
           <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
